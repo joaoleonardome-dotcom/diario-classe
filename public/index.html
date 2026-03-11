@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Diário de Classe Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #0f1117; min-height: 100vh; }
+.app {
+  min-height: 100vh; background: #0f1117;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(251,191,36,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(251,191,36,0.07) 0%, transparent 60%);
+  padding: 40px 20px 80px;
+}
+.header { text-align: center; margin-bottom: 48px; }
+.badge {
+  display: inline-block; background: rgba(251,191,36,0.15);
+  border: 1px solid rgba(251,191,36,0.3); color: #fbbf24;
+  font-size: 11px; font-weight: 600; letter-spacing: 2.5px;
+  text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 20px;
+}
+h1 { font-family: 'Playfair Display', serif; font-size: clamp(28px,5vw,46px); color: #f9fafb; line-height: 1.15; margin-bottom: 14px; }
+h1 span { color: #fbbf24; }
+.subtitle { color: #9ca3af; font-size: 15px; font-weight: 300; max-width: 460px; margin: 0 auto; line-height: 1.6; }
+.card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 32px; max-width: 680px; margin: 0 auto 32px; }
+.card-title { font-family: 'Playfair Display', serif; font-size: 18px; color: #f9fafb; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+.card-title::before { content: ''; display: block; width: 4px; height: 20px; background: #fbbf24; border-radius: 2px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 8px; }
+label { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9ca3af; }
+select, input {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px; color: #f9fafb; font-family: 'DM Sans', sans-serif;
+  font-size: 15px; padding: 12px 16px; outline: none;
+  transition: border-color 0.2s, background 0.2s; width: 100%;
+}
+select option { background: #1e2030; }
+select:focus, input:focus { border-color: #fbbf24; background: rgba(251,191,36,0.06); }
+input::placeholder { color: #6b7280; }
+.btn {
+  width: 100%; padding: 15px; background: #fbbf24; color: #0f1117;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+  border: none; border-radius: 12px; cursor: pointer; margin-top: 8px;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn:hover:not(:disabled) { background: #f59e0b; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(251,191,36,0.3); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { width: 18px; height: 18px; border: 2px solid rgba(15,17,23,0.3); border-top-color: #0f1117; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.results { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.aula-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; animation: fadeUp 0.4s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.aula-header { background: rgba(251,191,36,0.08); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+.aula-label { font-family: 'Playfair Display', serif; font-size: 15px; color: #fbbf24; font-weight: 600; }
+.aula-body { padding: 18px 20px; }
+.objetivo-text { color: #e5e7eb; font-size: 14px; line-height: 1.7; font-weight: 300; }
+.copy-btn { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.25); color: #fbbf24; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+.copy-btn:hover { background: rgba(251,191,36,0.22); }
+.copy-btn.copied { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.35); color: #4ade80; }
+.error-msg { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171; border-radius: 10px; padding: 14px 18px; font-size: 14px; max-width: 680px; margin: 0 auto 16px; }
+.reset-btn { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: #9ca3af; font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 10px 20px; border-radius: 10px; cursor: pointer; display: block; margin: 8px auto 0; transition: all 0.2s; }
+.reset-btn:hover { border-color: #fbbf24; color: #fbbf24; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="badge">✦ Assistente Pedagógico</div>
+    <h1>Diário de <span>Classe</span><br/>Inteligente</h1>
+    <p class="subtitle">Informe o tema, o ano e a quantidade de aulas — a IA gera os objetivos prontos para copiar.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Configurar geração</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Ano Escolar</label>
+        <select id="ano">
+          <option value="">Selecione...</option>
+          <option>6º Ano</option><option>7º Ano</option>
+          <option>8º Ano</option><option>9º Ano</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Nº de Aulas</label>
+        <input type="number" id="qtd" min="1" max="20" value="1"/>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:20px">
+      <label>Tema / Conteúdo</label>
+      <input type="text" id="tema" placeholder="Ex: Frações equivalentes, Equações do 1º grau..."/>
+    </div>
+    <button class="btn" id="gerarBtn" onclick="gerar()">✦ Gerar Objetivos de Aula</button>
+  </div>
+
+  <div id="error-msg" class="error-msg" style="display:none"></div>
+  <div id="results-section" class="results" style="display:none"></div>
+</div>
+
+<script>
+async function gerar() {
+  const ano = document.getElementById('ano').value;
+  const tema = document.getElementById('tema').value.trim();
+  const qtd = parseInt(document.getElementById('qtd').value);
+  if (!ano || !tema || qtd < 1) { showError('Preencha todos os campos.'); return; }
+
+  const btn = document.getElementById('gerarBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Gerando objetivos...';
+  hideError();
+  document.getElementById('results-section').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/gerar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ano, tema, qtd })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    renderAulas(data.aulas || []);
+  } catch (e) {
+    showError('Erro ao gerar objetivos. Tente novamente.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✦ Gerar Objetivos de Aula';
+  }
+}
+
+function renderAulas(aulas) {
+  const section = document.getElementById('results-section');
+  section.innerHTML = '';
+  section.style.display = 'flex';
+  aulas.forEach((aula, i) => {
+    const card = document.createElement('div');
+    card.className = 'aula-card';
+    card.style.animationDelay = (i * 0.07).toFixed(2) + 's';
+    const objEscaped = aula.objetivo.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    card.innerHTML = `
+      <div class="aula-header">
+        <span class="aula-label">Aula ${aula.numero}</span>
+        <button class="copy-btn" id="copy-${i}" onclick="copiar('${objEscaped}', ${i})">Copiar</button>
+      </div>
+      <div class="aula-body"><p class="objetivo-text">${aula.objetivo}</p></div>`;
+    section.appendChild(card);
+  });
+  const rb = document.createElement('button');
+  rb.className = 'reset-btn'; rb.textContent = '↺ Gerar novo conteúdo'; rb.onclick = resetForm;
+  section.appendChild(rb);
+}
+
+function copiar(texto, idx) {
+  navigator.clipboard.writeText(texto).then(() => {
+    const btn = document.getElementById('copy-' + idx);
+    btn.textContent = '✓ Copiado!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function resetForm() {
+  document.getElementById('ano').value = '';
+  document.getElementById('tema').value = '';
+  document.getElementById('qtd').value = 1;
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('results-section').innerHTML = '';
+  hideError();
+}
+
+function showError(msg) { const e = document.getElementById('error-msg'); e.textContent = '⚠ ' + msg; e.style.display = 'block'; }
+function hideError() { document.getElementById('error-msg').style.display = 'none'; }
+document.getElementById('tema').addEventListener('keydown', e => { if (e.key === 'Enter') gerar(); });
+</script>
+</body>
+</html>
